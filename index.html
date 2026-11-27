@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>Karendo</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{position:fixed;inset:0;width:100%;height:100%;cursor:pointer}</style>
+</head><body><canvas id="c"></canvas><audio id="a" src="audio/karendo.mp3" preload="auto" playsinline></audio>
+<script>
+const L=[["Ngara poda si ne’e mu di weki nahu",1.8,6.2],["Katantu amancawae",7.2,10.15],["Barabau dipeso kaimu pahu",10.5,12.4],["Wunga lampa cao ba nahu",12.8,14.5],["Tisi ne’e mu ngahipu arie",14.9,18.6],["Bau da ipi kaimu ade weki nahu",19.2,23.5],["Ma ipi dei iha maraeda wau ngomi ari",23.9,29.15],["Madoho capa wa’u di honda",29.5,31.45],["Malao labo dou makalai",31.8,35.4],["Lao mena mu lampa lampa",35.9,40],["Lao andamu nara di dou ma mboto",40.3,44],["Lao mena mu lampa lampa",44.7,48.85],["Lao andamu nara di dou ma mboto",49.2,53.1]];
+const ERR=[2,6,10],TT="KARENDO",END=56;
+const MONO='ui-monospace,Menlo,Consolas,"Liberation Mono","Courier New",monospace',SANS='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+const cv=document.getElementById('c'),x=cv.getContext('2d'),au=document.getElementById('a');
+let W,H,D,st='load',t0=performance.now(),readyAt=0,tStart=0,tm=0,failed=false,audioOK=false,an=null,arr=null,bass=0,lastKey=0,sig='',rows=[];
+au.addEventListener('canplaythrough',()=>{audioOK=true});
+const rnd=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
+const TK=['0100101','0x4B','mov eax,1','int 0x80','for(;;)','>>>','if(err)','0xFF','1011','push rbp','syscall','while(1)','ret','nop','0x7F45','10110010','jmp loop'];
+function mk(){rows=[];const n=Math.ceil(H/26);for(let i=0;i<n;i++){let s='';while(s.length<260)s+=TK[Math.floor(rnd(i,s.length)*TK.length)]+'  ';rows.push(s)}}
+function rs(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);mk()}
+addEventListener('resize',rs);rs();
+
+function bg(now){x.font='13px '+MONO;const cw=x.measureText('0').width;x.fillStyle='rgba(80,200,120,0.10)';x.textAlign='left';x.textBaseline='alphabetic';
+ rows.forEach((s,i)=>{const w=s.length*cw;let o=((now/1000)*(14+(i%5)*9)*(i%2?1:-1)+i*97)%w;if(o<0)o+=w;x.fillText(s,-o,26*i+20);x.fillText(s,-o+w,26*i+20)})}
+
+function loader(now){
+ const cx=W/2,cy=H/2-18,R=Math.min(W*.2,90),N=30;
+ const m=st==='ready'?Math.min(1,(now-readyAt)/900):0,e=m*m*(3-2*m);
+ for(let i=0;i<N;i++){const u=i/(N-1);
+  const sx=(u-.5)*2*R,sy=cy+R*.32*(1-(2*u-1)**2)-R*.1;
+  const w=.5+.5*Math.sin(6.283*(u-now/1100));
+  let px,py;if(u<.32){const q=u/.32;px=-.42*R+q*.3*R;py=cy+(-.02+q*.34)*R}else{const q=(u-.32)/.68;px=-.12*R+q*.6*R;py=cy+(.32-q*.72)*R}
+  const X=cx+sx+(px-sx)*e,Y=sy+(py-sy)*e,r=R*.045*(.35+.65*w)*(1-e)+R*.05*e;
+  x.fillStyle='rgba(255,255,255,'+(.4+.6*w)*(1-e)+(e?'':'')+')';
+  if(e){x.fillStyle='rgba(255,255,255,'+(.4+.6*w)*(1-e)+')';x.beginPath();x.arc(X,Y,r,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,'+e+')'}
+  x.beginPath();x.arc(X,Y,r,0,6.283);x.fill()}
+ x.textAlign='center';x.textBaseline='middle';
+ if(st==='ready'){x.fillStyle='rgba(255,255,255,'+(.75+.25*Math.sin(now/260))+')';x.font='500 24px '+SANS;x.fillText('👉 ayo mulai',cx,cy+R*1.05)}
+ else{x.fillStyle='#777';x.font='400 20px '+SANS;x.fillText('loading',cx,cy+R*1.05)}}
+
+function ln(p){x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);x.stroke()}
+function fig(now,T,kp,ang){
+ const u=Math.min(W*.2,H*.1),cx=W/2-u*.5,gy=H*.86,ph=T*4.6;
+ const bob=Math.abs(Math.sin(ph))*.1*u+bass*.35*u,sw=Math.sin(ph/2)*.18*u;
+ const hx=cx+sw,hy=gy-1.05*u-bob*.6,nx=hx+sw*.6+Math.sin(ph)*.05*u,ny=hy-u;
+ x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.ellipse(cx+u*.4,gy+u*.04,u*1.2,u*.1,0,0,6.283);x.fill();
+ x.strokeStyle=x.fillStyle='#f2c230';x.lineWidth=u*.1;x.lineCap=x.lineJoin='round';
+ for(const s of[-1,1]){const lift=Math.max(0,Math.sin(ph+(s>0?Math.PI:0)))*.3*u,fx=hx+s*.42*u,fy=gy-lift;ln([[hx,hy],[hx+s*.4*u,(hy+fy)/2],[fx,fy]])}
+ ln([[hx,hy],[nx,ny]]);x.beginPath();x.arc(nx,ny-.36*u,.3*u,0,6.283);x.fill();
+ let lx=nx+u,ly=ny+.55*u+Math.sin(ph)*.03*u;const sh=ang?(Math.random()-.5)*.1*u:0;lx+=sh;ly+=ang?(Math.random()-.5)*.07*u:0;
+ const sy=ny+.12*u;
+ ln([[nx,sy],[nx+.55*u,ny+.95*u],[lx-.15*u,ly+.3*u]]);
+ ln([[nx,sy],[nx+.2*u,ny+.9*u],[lx-.42*u,ly+.2*u-kp*.14*u]]);
+ x.save();x.translate(lx,ly);x.rotate(-.12+(ang?Math.sin(now/40)*.08:0));
+ x.fillStyle=ang?'#4a0606':'#0e0e0e';x.strokeStyle=ang?'#ff3b30':'#d8d8d8';x.lineWidth=u*.05;
+ x.beginPath();x.rect(-.5*u,-.55*u,u,.62*u);x.fill();x.stroke();
+ x.beginPath();x.moveTo(-.55*u,.1*u);x.lineTo(.55*u,.1*u);x.lineTo(.45*u,.2*u);x.lineTo(-.45*u,.2*u);x.closePath();x.fill();x.stroke();
+ x.font=(.13*u)+'px '+MONO;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=ang?'#ff5a4d':'#5fe08f';
+ for(let r=0;r<3;r++){let s='';for(let j=0;j<8;j++)s+=ang?'!#@%'[(j+r)%4]:(rnd(r+j,Math.floor(now/120)+j)>.5?'1':'0');x.fillText(s,-.44*u,-.38*u+r*.17*u)}
+ x.restore();
+ if(ang){x.fillStyle='#ff3b30';x.font='700 '+(.2*u)+'px '+MONO;x.textAlign='center';x.fillText('ERROR!',lx,ly-.8*u+Math.sin(now/90)*.03*u)}}
+
+function main(now,T){
+ x.globalAlpha=Math.min(1,(now-tStart)/700);bg(now);
+ const tn=T<.15?0:Math.min(7,Math.ceil((T-.15)/1.3*7));
+ x.font='800 '+Math.min(W*.15,70)+'px '+SANS;x.textAlign='left';x.textBaseline='alphabetic';
+ const tw=x.measureText(TT).width;x.fillStyle='#f2c230';x.fillText(TT.slice(0,tn),(W-tw)/2,H*.14);
+ let li=-1;for(let i=0;i<L.length;i++)if(T>=L[i][1]-.35&&T<=L[i][2]+.3)li=i;
+ let err=false,n=0;
+ if(li>=0){const[s,a,b]=L[li],len=s.length;
+  x.font='100px '+MONO;const c0=x.measureText('M').width/100,fs=Math.min(30,W*.93/(len*c0));
+  x.font=fs+'px '+MONO;const cw=c0*fs,x0=(W-len*cw)/2,y=H*.34;
+  const p=(T-a)/(b-a);n=p<=0?0:Math.min(len,Math.ceil(p*len));
+  const k=Math.floor(len*.45),tk=a+(b-a)*k/len;err=ERR.includes(li)&&T>=tk&&T<tk+.5;
+  for(let i=0;i<len;i++){const ch=s[i];if(ch===' ')continue;let c,f;
+   if(i<n){if(err&&i===k){c='#@%&'[Math.floor(now/60)%4];f='#ff3b30'}else{c=ch;f='#fff'}}
+   else{c=rnd(i,Math.floor(now/90)+li)>.5?'1':'0';f=i===n?'#f2c230':'rgba(90,220,140,.45)'}
+   x.fillStyle=f;x.fillText(c,x0+i*cw,y)}}
+ const sg=tn+'|'+li+'|'+n;if(sg!==sig){sig=sg;lastKey=now}
+ fig(now,T,Math.max(0,1-(now-lastKey)/130),err);
+ if(st==='end'){x.fillStyle='#888';x.font='16px '+SANS;x.textAlign='center';x.fillText('ketuk untuk ulang',W/2,H*.96)}
+ x.globalAlpha=1}
+
+function initAudio(){try{const AC=window.AudioContext||window.webkitAudioContext,c=new AC(),sr=c.createMediaElementSource(au);sr.connect(c.destination);
+ try{an=c.createAnalyser();an.fftSize=256;arr=new Uint8Array(an.frequencyBinCount);sr.connect(an)}catch(e){an=null}
+ if(c.resume)c.resume()}catch(e){an=null}}
+async function go(now){try{await au.play();failed=false}catch(e){failed=true;tm=now}}
+let inited=false;
+cv.addEventListener('click',()=>{const now=performance.now();
+ if(st==='ready'){st='play';tStart=now;if(!inited){inited=true;initAudio()}go(now)}
+ else if(st==='end'){au.currentTime=0;st='play';go(now)}});
+
+function fr(now){
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ if(st==='load'||st==='ready'){
+  if(st==='load'&&now-t0>2400&&(audioOK||au.readyState>=3||now-t0>7000)){st='ready';readyAt=now}
+  loader(now)}
+ else{
+  const T=failed?(now-tm)/1000:au.currentTime;
+  if(st==='play'&&(au.ended||T>END))st='end';
+  if(an){an.getByteFrequencyData(arr);let s=0;for(let i=1;i<7;i++)s+=arr[i];bass+=(s/6/255-bass)*.25}
+  main(now,T)}
+ requestAnimationFrame(fr)}
+requestAnimationFrame(fr);
+</script></body></html>
